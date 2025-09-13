@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unknown Artist</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="assets/logo.png">
+</head>
+<body>
+  <!-- Startup Screen -->
+  <div id="startup">
+    <img src="assets/logo.png" alt="Unknown Artist logo" class="logo-start" />
+    <div id="pressText">press any key to enter</div>
+  </div>
+
+  <!-- Flash Overlay removed (no bright effect) -->
+
+  <!-- Main Website -->
+  <div class="container" id="mainSite">
+    <header>
+      <div class="brand">
+        <img src="assets/logo.png" alt="Unknown Artist logo" class="logo-img" />
+        <h1>UNKNOWN ARTIST</h1>
+      </div>
+      <nav>
+        <a href="#dashboard">HOME</a>
+        <a href="#panel-comics">COMICS</a>
+        <a href="#panel-music">MUSIC</a>
+        <a href="#panel-art">ART</a>
+        <a href="#panel-blog">BLOG</a>
+        <button id="ownerToggle" class="button small inline owner-button" type="button">Owner</button>
+      </nav>
+    </header>
+
+    <main id="content">
+      <!-- Plasma background -->
+      <div class="plasma" style="top:15%;left:20%"></div>
+      <div class="plasma" style="top:55%;left:60%"></div>
+      <div class="plasma" style="top:30%;left:75%"></div>
+
+      <!-- Dashboard (Xbox-style) -->
+      <section class="dashboard" id="dashboard">
+        <div class="orb" aria-hidden="true"></div>
+        <div>
+          <nav class="menu" aria-label="Main Menu">
+            <button class="selected" data-panel="comics" type="button">Comics</button>
+            <button data-panel="music" type="button">Music</button>
+            <button data-panel="art" type="button">Art</button>
+            <button data-panel="about" type="button">About</button>
+          </nav>
+          <div class="hint">Use Arrow Keys to navigate, A/Enter to select, B/Esc to go back.</div>
+        </div>
+      </section>
+
+      <!-- Panels -->
+      <section id="panel-comics" class="panel" hidden>
+        <div class="panel-body">
+          <h3>Comics</h3>
+          <div class="toolbar">
+            <button id="addComics" class="button">Add Images</button>
+          </div>
+          <input id="comicsInput" type="file" accept="image/*" multiple hidden />
+          <div id="comicsDrop" class="dropzone">Drop comic images here</div>
+          <div id="comicsGrid" class="grid"></div>
+          <div class="empty" id="comicsEmpty">No images yet. Add or drop files to begin.</div>
+        </div>
+      </section>
+
+      <section id="panel-music" class="panel" hidden>
+        <div class="panel-body">
+          <h3>Music</h3>
+          <div class="toolbar">
+            <button id="addMusic" class="button">Add Videos</button>
+          </div>
+          <input id="musicInput" type="file" accept="video/mp4,video/*" multiple hidden />
+          <div id="musicDrop" class="dropzone">Drop MP4 files here</div>
+          <div id="musicGrid" class="grid"></div>
+          <div class="empty" id="musicEmpty">No videos yet. Add or drop files to begin.</div>
+        </div>
+      </section>
+
+      <section id="panel-art" class="panel" hidden>
+        <div class="panel-body">
+          <h3>Art</h3>
+          <div class="toolbar">
+            <button id="addArt" class="button">Add Images</button>
+          </div>
+          <input id="artInput" type="file" accept="image/*" multiple hidden />
+          <div id="artDrop" class="dropzone">Drop art images here</div>
+          <div id="artGrid" class="grid"></div>
+          <div class="empty" id="artEmpty">No images yet. Add or drop files to begin.</div>
+        </div>
+      </section>
+
+      <section id="panel-about" class="panel" hidden>
+        <div class="panel-body">
+          <h3>About</h3>
+          <p class="muted">This site channels the original 2001 Xbox menu feel with a single-page flow. Add your comics, music covers, and digital art to the panels.</p>
+        </div>
+      </section>
+
+      <!-- Blog -->
+      <section id="panel-blog" class="panel" hidden>
+        <div class="panel-body">
+          <h3>Blog</h3>
+          <div class="toolbar owner-only flex">
+            <button id="showBlogForm" class="button small" type="button">New Post</button>
+          </div>
+          <form id="blogForm" class="blog-form owner-only" hidden>
+            <input id="blogTitle" type="text" placeholder="Post title" />
+            <textarea id="blogContent" placeholder="Write your post..."></textarea>
+            <div class="toolbar">
+              <button id="chooseBlogMedia" class="button small" type="button">Add Photos/Videos</button>
+            </div>
+            <input id="blogMedia" type="file" accept="image/*,video/*" multiple hidden />
+            <div id="blogDrop" class="dropzone">Drop photos or videos here</div>
+            <div id="blogMediaPreview" class="media-grid"></div>
+            <div class="toolbar">
+              <button id="savePost" class="button small" type="button">Publish</button>
+              <button id="cancelPost" class="button small" type="button">Cancel</button>
+            </div>
+          </form>
+          <div id="blogList" class="blog-list"></div>
+          <div id="blogEmpty" class="empty">No posts yet.</div>
+        </div>
+      </section>
+      </main>
+    <footer>&copy; <span id="year"></span> Unknown Artist</footer>
+  </div>
+
+  <!-- Sounds -->
+  <audio id="startupSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_b6b9e6f6c7.mp3?filename=power-up-7103.mp3" preload="auto"></audio>
+  <audio id="ambient" src="https://cdn.pixabay.com/download/audio/2021/11/23/audio_1c5a7a8a8a.mp3?filename=ambient-10632.mp3" preload="auto" loop></audio>
+
+      <script>
+    const startup = document.getElementById('startup');
+    const mainSite = document.getElementById('mainSite');
+    const startupSound = document.getElementById('startupSound');
+
+    function startSite(){
+      try{ startupSound.play(); }catch(e){}
+      setTimeout(()=>{
+        startup.classList.add('hidden');
+        mainSite.classList.add('visible');
+        // Fade in the dashboard menu
+        const dash = document.getElementById('dashboard');
+        if(dash) dash.classList.add('show');
+        // Start ambient loop at low volume
+        const ambient = document.getElementById('ambient');
+        if(ambient){ ambient.volume = 0.2; try{ ambient.play(); }catch(e){} }
+        initMenu();
+      }, 800);
+    }
+    document.addEventListener('keydown', startSite, { once:true });
+    document.addEventListener('click', startSite, { once:true });
+
+    const dashboard = document.getElementById('dashboard');
+    const menuButtons = Array.from(document.querySelectorAll('.menu button'));
+    let ix = 0;
+    function setSelected(n){ ix = (n+menuButtons.length)%menuButtons.length; menuButtons.forEach((b,i)=> b.classList.toggle('selected', i===ix)); }
+    function showPanel(id){
+      document.querySelectorAll('.panel').forEach(p=>{ p.hidden = true; p.classList.remove('active'); });
+      dashboard.style.display = 'none';
+      const panel = document.getElementById('panel-'+id);
+      if(panel){
+        panel.hidden = false;
+        panel.classList.remove('active');
+        requestAnimationFrame(()=> panel.classList.add('active'));
+      }
+    }
+    function showDashboard(){ document.querySelectorAll('.panel').forEach(p=>{ p.hidden = true; p.classList.remove('active'); }); dashboard.style.display = ''; }
+    function initMenu(){
+      setSelected(0);
+      menuButtons.forEach((btn)=>btn.addEventListener('click', ()=> showPanel(btn.dataset.panel)));
+      document.addEventListener('keydown', (e)=>{
+        if(dashboard.style.display !== 'none'){
+          if(e.key==='ArrowDown'){ e.preventDefault(); setSelected(ix+1); }
+          else if(e.key==='ArrowUp'){ e.preventDefault(); setSelected(ix-1); }
+          else if(e.key==='Enter' || e.key.toLowerCase()==='a'){ e.preventDefault(); showPanel(menuButtons[ix].dataset.panel); }
+        }else{
+          if(e.key==='Escape' || e.key.toLowerCase()==='b'){ e.preventDefault(); showDashboard(); }
+        }
+      });
+      const yearEl = document.getElementById('year');
+      if(yearEl) yearEl.textContent = new Date().getFullYear();
+
+      // Intercept header nav to avoid anchor scroll and center panels
+      document.querySelectorAll('header nav a').forEach(a=>{
+        a.addEventListener('click',(e)=>{
+          const href = a.getAttribute('href')||'';
+          if(href==='#dashboard'){ e.preventDefault(); showDashboard(); return; }
+          if(href.startsWith('#panel-')){ e.preventDefault(); showPanel(href.replace('#panel-','')); }
+        });
+      });
+
+      // Owner auth UI
+      initOwnerUI();
+      // Blog init
+      initBlog();
+    }
+
+    const collator = new Intl.Collator('en', { numeric:true, sensitivity:'base' });
+    function bindGallery({addBtnId, inputId, dropId, gridId, emptyId, type}){
+      const addBtn = document.getElementById(addBtnId);
+      const input = document.getElementById(inputId);
+      const drop = document.getElementById(dropId);
+      const grid = document.getElementById(gridId);
+      const empty = document.getElementById(emptyId);
+      function updateEmpty(){ empty.style.display = grid.children.length ? 'none' : ''; }
+      function addFiles(files){
+        const list = Array.from(files).filter(f=> {
+          if(type==='video') return f.type.startsWith('video/') || f.name.toLowerCase().endsWith('.mp4');
+          return f.type.startsWith('image/');
+        });
+        list.sort((a,b)=> collator.compare(a.name,b.name));
+        list.forEach(f=>{
+          const url = URL.createObjectURL(f);
+          const card = document.createElement('div'); card.className='card';
+          if(type==='video'){
+            const v = document.createElement('video');
+            v.src = url; v.controls = true; v.preload = 'metadata'; v.muted = true; v.playsInline = true;
+            card.appendChild(v);
+          } else {
+            const img = new Image(); img.src=url; img.alt=f.name; card.appendChild(img);
+          }
+          grid.appendChild(card);
+        });
+        updateEmpty();
+      }
+      addBtn.addEventListener('click', ()=> input.click());
+      input.addEventListener('change', (e)=> addFiles(e.target.files));
+      ;['dragenter','dragover'].forEach(ev=> drop.addEventListener(ev, e=>{ e.preventDefault(); drop.classList.add('active'); }));
+      ;['dragleave','drop'].forEach(ev=> drop.addEventListener(ev, e=>{ e.preventDefault(); drop.classList.remove('active'); }));
+      drop.addEventListener('drop', (e)=> addFiles(e.dataTransfer.files));
+      updateEmpty();
+    }
+    bindGallery({ addBtnId:'addComics', inputId:'comicsInput', dropId:'comicsDrop', gridId:'comicsGrid', emptyId:'comicsEmpty', type:'image' });
+    bindGallery({ addBtnId:'addMusic', inputId:'musicInput', dropId:'musicDrop', gridId:'musicGrid', emptyId:'musicEmpty', type:'video' });
+    bindGallery({ addBtnId:'addArt', inputId:'artInput', dropId:'artDrop', gridId:'artGrid', emptyId:'artEmpty', type:'image' });
+
+    // -------- Owner-only gating --------
+    const OWNER_CODE = '1234'; // change this to your private code
+    function isOwner(){ return localStorage.getItem('ua_owner') === '1'; }
+    function setOwner(v){ if(v){ localStorage.setItem('ua_owner','1'); document.documentElement.classList.add('owner'); } else { localStorage.removeItem('ua_owner'); document.documentElement.classList.remove('owner'); } }
+    function updateOwnerUI(){ if(isOwner()){ document.documentElement.classList.add('owner'); } else { document.documentElement.classList.remove('owner'); } }
+    function initOwnerUI(){
+      updateOwnerUI();
+      const btn = document.getElementById('ownerToggle');
+      if(btn){
+        btn.addEventListener('click', ()=>{
+          if(isOwner()){
+            if(confirm('Sign out of owner mode?')) setOwner(false);
+          } else {
+            const code = prompt('Enter owner code:');
+            if(code === OWNER_CODE) setOwner(true); else alert('Incorrect code');
+          }
+        });
+      }
+    }
+
+    // -------- Blog (owner-only posting) --------
+    function loadPosts(){
+      try { return JSON.parse(localStorage.getItem('ua_blog_posts')||'[]'); } catch(e){ return []; }
+    }
+    function savePosts(posts){ localStorage.setItem('ua_blog_posts', JSON.stringify(posts)); }
+    function renderBlog(){
+      const listEl = document.getElementById('blogList');
+      const emptyEl = document.getElementById('blogEmpty');
+      const posts = loadPosts().sort((a,b)=> b.date - a.date);
+      listEl.innerHTML = '';
+      posts.forEach(p=>{
+        const div = document.createElement('div'); div.className='blog-post';
+        const h = document.createElement('h4'); h.textContent = p.title; div.appendChild(h);
+        const t = document.createElement('time'); t.textContent = new Date(p.date).toLocaleString(); div.appendChild(t);
+        const c = document.createElement('p'); c.textContent = p.content; div.appendChild(c);
+        const actions = document.createElement('div'); actions.className='post-actions owner-only';
+        const editBtn = document.createElement('button'); editBtn.type='button'; editBtn.className='button small inline'; editBtn.textContent='Edit'; editBtn.dataset.id=p.id; editBtn.dataset.action='edit';
+        const delBtn = document.createElement('button'); delBtn.type='button'; delBtn.className='button small inline danger'; delBtn.textContent='Delete'; delBtn.dataset.id=p.id; delBtn.dataset.action='delete';
+        actions.appendChild(editBtn); actions.appendChild(delBtn); div.appendChild(actions);
+        listEl.appendChild(div);
+      });
+      emptyEl.style.display = posts.length? 'none' : '';
+    }
+    function initBlog(){
+      renderBlog();
+      const showBtn = document.getElementById('showBlogForm');
+      const form = document.getElementById('blogForm');
+      const saveBtn = document.getElementById('savePost');
+      const cancelBtn = document.getElementById('cancelPost');
+      const mediaBtn = document.getElementById('chooseBlogMedia');
+      const mediaInput = document.getElementById('blogMedia');
+      const mediaDrop = document.getElementById('blogDrop');
+      const mediaPreview = document.getElementById('blogMediaPreview');
+      let editingId = null;
+      let attachments = [];
+      if(showBtn){ showBtn.addEventListener('click', ()=>{ form.hidden = !form.hidden; }); }
+      if(cancelBtn){ cancelBtn.addEventListener('click', ()=>{ form.hidden = true; }); }
+      if(mediaBtn){ mediaBtn.addEventListener('click', ()=> mediaInput.click()); }
+      if(mediaInput){ mediaInput.addEventListener('change', (e)=> addMediaFiles(e.target.files)); }
+      if(mediaDrop){
+        ['dragenter','dragover'].forEach(ev=> mediaDrop.addEventListener(ev, e=>{ e.preventDefault(); mediaDrop.classList.add('active'); }));
+        ['dragleave','drop'].forEach(ev=> mediaDrop.addEventListener(ev, e=>{ e.preventDefault(); mediaDrop.classList.remove('active'); }));
+        mediaDrop.addEventListener('drop', (e)=> addMediaFiles(e.dataTransfer.files));
+      }
+
+      function addMediaFiles(files){
+        const list = Array.from(files).filter(f=> f.type.startsWith('image/') || f.type.startsWith('video/'));
+        list.forEach(f=>{
+          const reader = new FileReader();
+          reader.onload = ()=>{ attachments.push({ name:f.name, type: f.type.startsWith('video/') ? 'video' : 'image', data: reader.result }); renderMediaPreview(); };
+          reader.readAsDataURL(f);
+        });
+      }
+      function renderMediaPreview(){
+        mediaPreview.innerHTML = '';
+        attachments.forEach((m, idx)=>{
+          const wrap = document.createElement('div'); wrap.className='media-thumb';
+          if(m.type==='video'){ const v = document.createElement('video'); v.src=m.data; v.controls=true; v.muted=true; v.playsInline=true; wrap.appendChild(v); }
+          else { const img = new Image(); img.src=m.data; img.alt=m.name; wrap.appendChild(img); }
+          const rm = document.createElement('button'); rm.type='button'; rm.className='remove-media'; rm.textContent='×'; rm.addEventListener('click', ()=>{ attachments.splice(idx,1); renderMediaPreview(); }); wrap.appendChild(rm);
+          mediaPreview.appendChild(wrap);
+        });
+      }
+      if(saveBtn){ saveBtn.addEventListener('click', ()=>{
+        const title = (document.getElementById('blogTitle').value||'').trim();
+        const content = (document.getElementById('blogContent').value||'').trim();
+        if(!title || !content){ alert('Please enter a title and content'); return; }
+        const posts = loadPosts();
+        if(editingId){
+          const idx = posts.findIndex(p=>p.id===editingId);
+          if(idx!==-1){ posts[idx].title = title; posts[idx].content = content; posts[idx].attachments = attachments; posts[idx].date = Date.now(); }
+          editingId = null;
+        } else {
+          posts.push({ id: Date.now().toString(), title, content, attachments, date: Date.now() });
+        }
+        savePosts(posts); renderBlog(); form.hidden = true; document.getElementById('blogTitle').value=''; document.getElementById('blogContent').value=''; attachments=[]; renderMediaPreview(); mediaInput.value='';
+      }); }
+      // Delegate edit/delete
+      const listEl = document.getElementById('blogList');
+      listEl.addEventListener('click', (e)=>{
+        const btn = e.target.closest('button'); if(!btn) return;
+        const id = btn.dataset.id; const action = btn.dataset.action;
+        if(!id || !action) return;
+        const posts = loadPosts();
+        if(action==='delete'){
+          if(confirm('Delete this post?')){ savePosts(posts.filter(p=>p.id!==id)); renderBlog(); }
+        } else if(action==='edit'){
+          const p = posts.find(p=>p.id===id); if(!p) return;
+          document.getElementById('blogTitle').value = p.title;
+          document.getElementById('blogContent').value = p.content;
+          attachments = Array.isArray(p.attachments) ? p.attachments.slice() : [];
+          renderMediaPreview();
+          editingId = id; form.hidden = false;
+        }
+      });
+    }
+
+    // Electric plasma ball effect inside the orb
+    (function initPlasma(){
+      const orb = document.querySelector('.orb');
+      if(!orb) return;
+      const canvas = document.createElement('canvas');
+      canvas.className = 'orb-canvas';
+      orb.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+      let dpr = window.devicePixelRatio || 1;
+      let w = 0, h = 0, cx = 0, cy = 0, radius = 0;
+      // Autonomous animation — no mouse tracking
+
+      function resize(){
+        const r = orb.getBoundingClientRect();
+        w = Math.max(1, Math.floor(r.width * dpr));
+        h = Math.max(1, Math.floor(r.height * dpr));
+        canvas.width = w; canvas.height = h;
+        canvas.style.width = r.width + 'px';
+        canvas.style.height = r.height + 'px';
+        cx = w/2; cy = h/2; radius = Math.min(w,h)/2 - 4*dpr;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      // No mouse handler (kept intentionally empty)
+
+      function rand(min,max){ return Math.random()*(max-min)+min; }
+      function drawRay(i, phase, rays){
+        const steps = 24;
+        // Rotating target for each ray
+        const phi = i*(Math.PI*2/rays) + phase*0.8;
+        const tx = cx + Math.cos(phi) * radius * 1.45;
+        const ty = cy + Math.sin(phi) * radius * 1.45;
+        let x = cx, y = cy;
+        ctx.beginPath(); ctx.moveTo(x,y);
+        for(let s=1;s<=steps;s++){
+          const t = s/steps;
+          const ang = Math.atan2(ty - y, tx - x);
+          const speed = radius * 0.07 * (1 - 0.35*t);
+          const wobble = (1 - t) * Math.sin(t*18 + i*0.8 + phase*3.2) * 0.45;
+          const jitter = (1 - t) * rand(-0.2, 0.2);
+          x += Math.cos(ang + jitter + wobble) * speed;
+          y += Math.sin(ang + jitter + wobble) * speed;
+          x += (cx - x) * 0.028 * (1 - t);
+          y += (cy - y) * 0.028 * (1 - t);
+          ctx.lineTo(x,y);
+        }
+        const hue = (i*(360/rays) + phase*120) % 360; // rainbow
+        ctx.strokeStyle = `hsla(${hue}, 100%, 60%, 0.20)`;
+        ctx.lineWidth = 2 * dpr;
+        ctx.shadowColor = `hsla(${hue}, 100%, 60%, .35)`;
+        ctx.shadowBlur = 12 * dpr;
+        ctx.stroke();
+        ctx.shadowBlur = 6 * dpr;
+        ctx.strokeStyle = `hsla(${hue}, 100%, 65%, 0.35)`;
+        ctx.lineWidth = 1 * dpr;
+        ctx.stroke();
+      }
+      function drawPerimeterSpark(j, phase){
+        const a0 = j*(Math.PI*2/16) + phase*0.9 + rand(-0.2,0.2);
+        let x = cx + Math.cos(a0) * radius * 0.95;
+        let y = cy + Math.sin(a0) * radius * 0.95;
+        let ang = a0 + rand(-0.6,0.6);
+        const segs = 10;
+        const step = radius * 0.06;
+        ctx.beginPath(); ctx.moveTo(x,y);
+        for(let i=0;i<segs;i++){
+          ang += rand(-0.4,0.4);
+          x += Math.cos(ang) * step;
+          y += Math.sin(ang) * step;
+          const vx = cx + Math.cos(a0) * radius * 0.9;
+          const vy = cy + Math.sin(a0) * radius * 0.9;
+          x += (vx - x) * 0.05;
+          y += (vy - y) * 0.05;
+          ctx.lineTo(x,y);
+        }
+        const hue = (j*22 + phase*120) % 360;
+        ctx.strokeStyle = `hsla(${hue}, 100%, 65%, 0.28)`;
+        ctx.lineWidth = 1.6 * dpr;
+        ctx.shadowColor = `hsla(${hue}, 100%, 65%, .35)`;
+        ctx.shadowBlur = 8 * dpr;
+        ctx.stroke();
+      }
+
+      let t0 = performance.now();
+      function tick(now){
+        t0 = now;
+        // Soft fade of previous frame for trailing effect
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+        ctx.fillRect(0,0,w,h);
+        // Add glow using additive blending
+        ctx.globalCompositeOperation = 'lighter';
+        // Center pulse
+        const pulse = (Math.sin(now*0.003)+1)/2; // 0..1
+        const rPulse = radius*0.18 + pulse*radius*0.04;
+        const grd = ctx.createRadialGradient(cx,cy,0, cx,cy, rPulse);
+        grd.addColorStop(0, 'rgba(0,255,120,0.35)');
+        grd.addColorStop(1, 'rgba(0,255,120,0.0)');
+        ctx.fillStyle = grd;
+        ctx.beginPath(); ctx.arc(cx,cy, rPulse, 0, Math.PI*2); ctx.fill();
+        // Rays & perimeter sparks (autonomous)
+        const rays = 18;
+        const phase = now*0.0015;
+        for(let i=0;i<rays;i++) drawRay(i, phase, rays);
+        for(let j=0;j<16;j++) drawPerimeterSpark(j, phase);
+        requestAnimationFrame(tick);
+      }
+      // Initialize with a transparent black to avoid first blink
+      ctx.fillStyle = 'rgba(0,0,0,1)'; ctx.fillRect(0,0,canvas.width,canvas.height);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
+
+
